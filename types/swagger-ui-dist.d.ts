@@ -1,6 +1,6 @@
 declare module 'swagger-ui-dist' {
-    type Plugin = any;
-    type Preset = any;
+    type Plugin = unknown;
+    type Preset = unknown;
 
     interface SwaggerUIOpts {
         spec?: object;
@@ -33,8 +33,8 @@ declare module 'swagger-ui-dist' {
         getAbsoluteFSPath: string;
     }
 
-    const module: SwaggerUIModule;
-    export = module;
+    const swaggerUiDist: SwaggerUIModule;
+    export = swaggerUiDist;
 }
 
 declare module 'swagger-ui-dist/swagger-ui.css' {

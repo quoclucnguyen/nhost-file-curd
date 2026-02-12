@@ -38,25 +38,34 @@ export function FileFilters({ onFilterChange, availableTags = [] }: FileFiltersP
     const [mimeType, setMimeType] = useState('all');
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [isPublic, setIsPublic] = useState<boolean | undefined>(undefined);
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            setDebouncedSearch(search);
+        }, 300);
+
+        return () => clearTimeout(timeout);
+    }, [search]);
 
     useEffect(() => {
         onFilterChange({
-            search: search || undefined,
+            search: debouncedSearch || undefined,
             mime_type: mimeType !== 'all' ? mimeType : undefined,
             tags: selectedTags.length > 0 ? selectedTags : undefined,
             is_public: isPublic,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search, mimeType, selectedTags, isPublic]);
+    }, [debouncedSearch, mimeType, selectedTags, isPublic]);
 
     const handleAddTag = (tag: string) => {
         if (!selectedTags.includes(tag)) {
-            setSelectedTags([...selectedTags, tag]);
+            setSelectedTags((prev) => [...prev, tag]);
         }
     };
 
     const handleRemoveTag = (tag: string) => {
-        setSelectedTags(selectedTags.filter(t => t !== tag));
+        setSelectedTags((prev) => prev.filter(t => t !== tag));
     };
 
     const handleClearAll = () => {
@@ -66,7 +75,11 @@ export function FileFilters({ onFilterChange, availableTags = [] }: FileFiltersP
         setIsPublic(undefined);
     };
 
-    const hasActiveFilters = search || mimeType || selectedTags.length > 0 || isPublic !== undefined;
+    const hasActiveFilters =
+        search.length > 0 ||
+        mimeType !== 'all' ||
+        selectedTags.length > 0 ||
+        isPublic !== undefined;
 
     return (
         <div className="space-y-4">

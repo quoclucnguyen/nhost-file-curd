@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useFiles } from '@/hooks/use-files';
 import { FileTable } from '@/components/files/file-table';
 import { FileFilters } from '@/components/files/file-filters';
@@ -32,36 +32,34 @@ export default function FilesPage() {
     const [tags, setTags] = useState<string[]>([]);
     const [uploading, setUploading] = useState(false);
 
-    useEffect(() => {
-        // Fetch tags
-        fetch('/api/files/tags')
-            .then(res => res.json())
-            .then(result => {
-                if (result.success) setTags(result.data);
-            })
-            .catch(console.error);
+    const refreshMetadata = useCallback(async () => {
+        try {
+            const [tagsRes, statsRes] = await Promise.all([
+                fetch('/api/files/tags'),
+                fetch('/api/files/stats'),
+            ]);
 
-        // Fetch stats
-        fetch('/api/files/stats')
-            .then(res => res.json())
-            .then(result => {
-                if (result.success) setStats(result.data);
-            })
-            .catch(console.error);
+            const [tagsResult, statsResult] = await Promise.all([
+                tagsRes.json(),
+                statsRes.json(),
+            ]);
+
+            if (tagsResult.success) setTags(tagsResult.data);
+            if (statsResult.success) setStats(statsResult.data);
+        } catch (metadataError) {
+            console.error('Failed to refresh metadata:', metadataError);
+        }
     }, []);
+
+    useEffect(() => {
+        refreshMetadata();
+    }, [refreshMetadata]);
 
     const handleUpload = async (file: File, options: { tags?: string[]; isPublic?: boolean }) => {
         setUploading(true);
         try {
             await uploadFile(file, options);
-            // Refresh stats after upload
-            const statsRes = await fetch('/api/files/stats');
-            const statsResult = await statsRes.json();
-            if (statsResult.success) setStats(statsResult.data);
-            // Refresh tags
-            const tagsRes = await fetch('/api/files/tags');
-            const tagsResult = await tagsRes.json();
-            if (tagsResult.success) setTags(tagsResult.data);
+            await refreshMetadata();
         } finally {
             setUploading(false);
         }
@@ -70,10 +68,7 @@ export default function FilesPage() {
     const handleDelete = async (id: string) => {
         if (!confirm('Are you sure you want to delete this file?')) return;
         await deleteFile(id);
-        // Refresh stats after delete
-        const statsRes = await fetch('/api/files/stats');
-        const statsResult = await statsRes.json();
-        if (statsResult.success) setStats(statsResult.data);
+        await refreshMetadata();
     };
 
     const handleToggleVisibility = async (id: string, isPublic: boolean) => {
@@ -87,7 +82,12 @@ export default function FilesPage() {
         }
     };
 
-    const handleFilterChange = (filters: { search?: string; tag?: string }) => {
+    const handleFilterChange = (filters: {
+        search?: string;
+        mime_type?: string;
+        tags?: string[];
+        is_public?: boolean;
+    }) => {
         // Use fetchFiles with new filters instead of reloading
         fetchFiles({
             ...filters,

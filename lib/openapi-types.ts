@@ -77,7 +77,7 @@ export interface ParameterObject {
     required?: boolean;
     deprecated?: boolean;
     schema: SchemaObject;
-    example?: any;
+    example?: unknown;
 }
 
 export interface RequestBodyObject {
@@ -88,14 +88,14 @@ export interface RequestBodyObject {
 
 export interface MediaTypeObject {
     schema?: SchemaObject;
-    example?: any;
+    example?: unknown;
     examples?: Record<string, ExampleObject>;
 }
 
 export interface ExampleObject {
     summary?: string;
     description?: string;
-    value?: any;
+    value?: unknown;
     externalValue?: string;
 }
 
@@ -112,7 +112,7 @@ export interface ResponseObject {
 export interface HeaderObject {
     description?: string;
     schema?: SchemaObject;
-    example?: any;
+    example?: unknown;
 }
 
 export interface ReferenceObject {
@@ -125,8 +125,8 @@ export interface SchemaObject {
     description?: string;
     nullable?: boolean;
     enum?: (string | number)[];
-    default?: any;
-    example?: any;
+    default?: unknown;
+    example?: unknown;
     properties?: Record<string, SchemaObject | ReferenceObject>;
     required?: string[];
     items?: SchemaObject | ReferenceObject;
@@ -222,8 +222,8 @@ export interface TagObject {
 export interface LinkObject {
     operationRef?: string;
     operationId?: string;
-    parameters?: Record<string, any>;
-    requestBody?: any;
+    parameters?: Record<string, unknown>;
+    requestBody?: unknown;
     description?: string;
     server?: ServerObject;
 }
